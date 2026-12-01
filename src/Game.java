@@ -1,9 +1,13 @@
 import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import javax.swing.*;
 import java.util.Queue;
+import java.util.Scanner;
 import java.util.LinkedList;   
 import java.util.Iterator;                                                   
 
@@ -20,8 +24,10 @@ public class Game extends JPanel  implements Runnable, KeyListener, MouseListene
     private boolean A = false;
     private boolean S = false;
     private boolean D = false;
+    private boolean win = false;
     private Background bg;
 private ImageIcon background;
+private File saveFile;
 
 private ImageIcon ogbg;
 private double zoom = 2.0;
@@ -44,6 +50,7 @@ private long lastEnemyShot = 0;
         this.setFocusable(true);
 this.requestFocusInWindow();
 		new Thread(this).start();
+        saveFile= new File("savegame.txt");
 		enemies = setEs();
 		rangeAttack = new ArrayList<Weapons>();
 enemyAttacks = new ArrayList<Weapons>();
@@ -70,7 +77,55 @@ enemyAttacks = new ArrayList<Weapons>();
 
 	}
 
-private Queue<Enemy> setEs() {
+    public void createFile() {
+
+        try {
+if(saveFile.createNewFile()){
+    System.out.println("File created.");
+}
+else {
+    System.out.println("File already exists.");
+        }
+    }
+
+        catch(IOException e) {
+            System.out.println("Error creating file:");
+            e.printStackTrace();
+        }
+    }
+
+    public void readFile() {
+        try {
+            Scanner scanner = new Scanner(saveFile);
+            while (scanner.hasNextLine()) {
+                String line = scanner.nextLine();
+                System.out.println(line);
+            }
+            scanner.close();
+        } catch (IOException e) {
+            System.out.println("Error reading file:");
+            e.printStackTrace();
+        }
+    }
+
+    public void writeFile() {
+        try {
+            FileWriter writer = new FileWriter(saveFile);
+           if(win){
+writer.write("Player won the game!");
+           } 
+           else {
+               writer.write("Player lost the game.");
+           }
+            writer.close();
+            System.out.println("Data written to file.");
+        } catch (IOException e) {
+            System.out.println("Error writing to file:");
+            e.printStackTrace();
+        }
+    }
+
+public Queue<Enemy> setEs() {
 		// TODO Auto-generated method stub
 		Queue<Enemy> temp = new LinkedList<Enemy>();
 		// Add some enemies to the queue
