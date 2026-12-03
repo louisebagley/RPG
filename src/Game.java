@@ -9,7 +9,8 @@ import javax.swing.*;
 import java.util.Queue;
 import java.util.Scanner;
 import java.util.LinkedList;   
-import java.util.Iterator;                                                   
+import java.util.Iterator;
+import java.util.Collections;                                                   
 
 
 public class Game extends JPanel  implements Runnable, KeyListener, MouseListener, MouseMotionListener{
@@ -36,9 +37,24 @@ private double zoom = 2.0;
 		private Queue<Enemy> enemies;
 		private ArrayList<Weapons> enemyAttacks;
 private long lastEnemyShot = 0;
+private ArrayList<Question> questions = new ArrayList<Question>();
+private Question currentQuestion;
+private int questionIndex = 0;
+private int score = 0;
 		
 		
+private class Question {
+    private String questionText;
+    private String[] options;
+    private int correctOptionIndex;
 
+    public Question(String q, String[] a, int correct) {
+        this.questionText = q;
+        this.options = a;
+        this.correctOptionIndex = correct;
+        
+    }
+}
 
 	
 	public Game() {
@@ -51,6 +67,7 @@ private long lastEnemyShot = 0;
 this.requestFocusInWindow();
 		new Thread(this).start();
         saveFile= new File("savegame.txt");
+        loadQuestions();
 		enemies = setEs();
 		rangeAttack = new ArrayList<Weapons>();
 enemyAttacks = new ArrayList<Weapons>();
@@ -124,6 +141,73 @@ writer.write("Player won the game!");
             e.printStackTrace();
         }
     }
+
+
+private void loadQuestions(){
+
+    try {
+        Scanner scanner = new Scanner(new File("questions.txt"));
+
+        ArrayList<String> lines = new ArrayList<String>();
+
+        while (scanner.hasNextLine()) {
+            String line = scanner.nextLine().trim();
+
+            if (!line.isEmpty()) {
+                lines.add(line);
+            }
+        }
+
+scanner.close();
+
+        for (int i = 0; i + 5 < lines.size(); i += 6) {
+
+            String q = lines.get(i);
+
+            String[] answers = {
+                lines.get(i + 1),
+                lines.get(i + 2),
+                lines.get(i + 3),
+                lines.get(i + 4)
+            };
+
+            int correct = Integer.parseInt(lines.get(i + 5));
+
+            questions.add(new Question(q, answers, correct));
+        }
+
+        Collections.shuffle(questions);
+
+
+
+    } catch (Exception e) {
+        e.printStackTrace();
+    }
+}
+
+
+private void showNextQuestion() {
+    if (questions.isEmpty()) {
+        System.out.println("No questions available.");
+        return;
+    }
+
+    System.out.println("Questions loaded: " + questions.size());
+if (questionIndex >= questions.size()) {
+    Collections.shuffle(questions);
+    questionIndex = 0;
+}
+
+currentQuestion = questions.get(questionIndex);
+questionIndex++;
+
+level = "question";
+
+requestFocusInWindow();
+
+}
+
+
 
 public Queue<Enemy> setEs() {
 		// TODO Auto-generated method stub
@@ -250,11 +334,20 @@ public void run() {
     g2d.setFont(new Font("Arial", Font.BOLD, 24));
     g2d.drawString("Explore the Christmas Village!", 20, 35);
     g2d.drawString("WASD: Move    B: Battle", 20, 70);
+    g2d.drawString("Score: " + score, 20, 110);
 
     break;
+
+    case "question":
+        drawQuestion(g2d);
+        break;
+
+
 			case "game":
-	g2d.drawImage(background.getImage(),bg.getX(),0,getWidth(),getHeight(),this);
-g2d.drawImage(background.getImage(),bg.getX()+getWidth(),0,getWidth(),getHeight(),this);
+    Image backgroundImage = background.getImage();
+    g2d.drawImage(backgroundImage, bg.getX(), 0, getWidth(), getHeight(), this);
+    g2d.drawImage(backgroundImage, bg.getX() + getWidth(), 0,
+            getWidth(), getHeight(), this);
 bg.move();
 
 		if(!enemies.isEmpty()){
@@ -346,6 +439,60 @@ if (mainChar != null && mainChar.getHealth() <= 0) {
 		twoDgraph.drawImage(back, null, 0, 0);
 	
 	}
+
+
+//AI told me how to do draw the rectangles!
+
+private Rectangle getAnswerBounds(int i) {
+
+    int boxW = getWidth() / 2 - 60;
+    int boxH = 70;
+
+    int x = 40 + (i % 2) * (boxW + 40);
+    int y = 300 + (i / 2) * 100;
+
+    return new Rectangle(x, y, boxW, boxH);
+}
+
+
+private void drawQuestion(Graphics g2d) {
+
+    if (currentQuestion == null) return;
+
+    g2d.setColor(new Color(25, 35, 65));
+    g2d.fillRect(0, 0, getWidth(), getHeight());
+
+    g2d.setColor(Color.WHITE);
+    g2d.setFont(new Font("Arial", Font.BOLD, 35));
+
+    g2d.drawString(currentQuestion.questionText, 50, 150);
+
+    g2d.setFont(new Font("Arial", Font.BOLD, 25));
+
+    for (int i = 0; i < 4; i++) {
+
+        Rectangle r = getAnswerBounds(i);
+
+        g2d.setColor(new Color(60, 90, 150));
+        g2d.fillRoundRect(
+            r.x, r.y, r.width, r.height, 20, 20
+        );
+
+        g2d.setColor(Color.WHITE);
+
+        g2d.drawString(
+            (i + 1) + ". " + currentQuestion.options[i],
+            r.x + 15,
+            r.y + 43
+        );
+    }
+
+    g2d.setColor(Color.YELLOW);
+    g2d.setFont(new Font("Arial", Font.BOLD, 25));
+    g2d.drawString("Score: " + score, 50, 50);
+}
+
+
 	private void drawStart(Graphics g2d) {
 	//	System.out.println("drawing start");
 		 g2d.setColor(Color.WHITE);
@@ -443,7 +590,33 @@ g2d.drawString("Weapon: " + selectedChar.getWeapon().toString(), 1150, 350);
 	  @Override
 public void mouseClicked(MouseEvent e) {
 
+    if (level.equals("question")) {
+       for (int i = 0; i <4; i++){
+        Rectangle r = getAnswerBounds(i);
+        if (r.contains(e.getPoint())) {
+
+            if (i + 1 == currentQuestion.correctOptionIndex) {
+                score+=10;
+
+                level = "explore";
+            }
+       
+       else {
+         level = "game";
+
+                    initializeBackground();
+
+                    lastEnemyShot = 0;
+                }
+
+                requestFocusInWindow();
+                repaint();
+
+                break;
+       }
+       }
     }
+}
 
 
 	  @Override
@@ -580,6 +753,11 @@ System.out.println(key);
         }
 	}
 
+if (level.equals("explore") && key == KeyEvent.VK_Q) {
+    System.out.println("Q pressed!");
+    showNextQuestion();
+    repaint();
+}
 if (level.equals("explore") && key == KeyEvent.VK_B) {
     level = "game";
     initializeBackground();
