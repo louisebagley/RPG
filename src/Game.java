@@ -64,10 +64,11 @@ private class Question {
 		this.addMouseListener(this);
 		this.addMouseMotionListener(this);
         this.setFocusable(true);
-this.requestFocusInWindow();
+        SwingUtilities.invokeLater(() -> this.requestFocusInWindow());
 		new Thread(this).start();
-        saveFile= new File("savegame.txt");
-        loadQuestions();
+        saveFile = new File("savegame.txt");
+loadQuestions();
+System.out.println("TEST: QUESTIONS LOADED = " + questions.size());
 		enemies = setEs();
 		rangeAttack = new ArrayList<Weapons>();
 enemyAttacks = new ArrayList<Weapons>();
@@ -142,12 +143,16 @@ writer.write("Player won the game!");
         }
     }
 
-
-private void loadQuestions(){
-
+//AI helped me debug old loadQuestions
+private void loadQuestions() {
+    System.out.println("TEST: LOADQUESTIONS METHOD RUNNING");
     try {
-        Scanner scanner = new Scanner(new File("questions.txt"));
+        File questionFile = new File("questions.txt");
 
+        System.out.println("QUESTIONS FILE PATH: " + questionFile.getAbsolutePath());
+        System.out.println("QUESTIONS FILE EXISTS: " + questionFile.exists());
+
+        Scanner scanner = new Scanner(questionFile);
         ArrayList<String> lines = new ArrayList<String>();
 
         while (scanner.hasNextLine()) {
@@ -158,10 +163,11 @@ private void loadQuestions(){
             }
         }
 
-scanner.close();
+        scanner.close();
+
+        System.out.println("NONBLANK LINES FOUND: " + lines.size());
 
         for (int i = 0; i + 5 < lines.size(); i += 6) {
-
             String q = lines.get(i);
 
             String[] answers = {
@@ -176,15 +182,14 @@ scanner.close();
             questions.add(new Question(q, answers, correct));
         }
 
+        System.out.println("QUESTIONS SUCCESSFULLY LOADED: " + questions.size());
+
         Collections.shuffle(questions);
-
-
 
     } catch (Exception e) {
         e.printStackTrace();
     }
 }
-
 
 private void showNextQuestion() {
     if (questions.isEmpty()) {
@@ -192,7 +197,6 @@ private void showNextQuestion() {
         return;
     }
 
-    System.out.println("Questions loaded: " + questions.size());
 if (questionIndex >= questions.size()) {
     Collections.shuffle(questions);
     questionIndex = 0;
@@ -755,8 +759,10 @@ System.out.println(key);
 
 if (level.equals("explore") && key == KeyEvent.VK_Q) {
     System.out.println("Q pressed!");
+    System.out.println("Current question index: " + questions.size());
     showNextQuestion();
     repaint();
+    requestFocusInWindow();
 }
 if (level.equals("explore") && key == KeyEvent.VK_B) {
     level = "game";
