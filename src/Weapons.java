@@ -3,7 +3,7 @@ import javax.swing.ImageIcon;
 
 public class Weapons{
 
-    private int damage, x,y,w,h,dx;
+    private int damage, x,y,w,h,dx,dy;
     private int attackSpeed;
     private ImageIcon pic, movePic;
 
@@ -17,6 +17,7 @@ public class Weapons{
         w=50;
         h=50;
         dx=2;
+        dy=0;
 
 
     }
@@ -30,6 +31,7 @@ public class Weapons{
         w=50;
         h=50;
         dx=2;
+        dy=0;
     }
     
     public Weapons(int damage, int attackSpeed, ImageIcon pic, int xv, int yv) {
@@ -41,6 +43,7 @@ public class Weapons{
         w=50;
         h=50;
         dx=2;
+        dy=0;
     }
         
     public Weapons(int damage, int attackSpeed, ImageIcon pic, int xv, int yv, int wv, int hv) {
@@ -52,6 +55,7 @@ public class Weapons{
         w=wv;
         h=hv;
         dx=6;
+        dy=0;
         System.out.println("weapon created at " + x + " " + y + " weapon name: " + this.toString());
     }
 
@@ -121,10 +125,15 @@ public class Weapons{
 
     public void move(){
         x += dx;
+        y += dy;
     }
 
     public void setDx(int dx) {
     this.dx = dx;
+}
+
+public void setDy(int dy) {
+    this.dy = dy;
 }
     
 }

@@ -27,20 +27,19 @@ public class Game extends JPanel  implements Runnable, KeyListener, MouseListene
     private boolean D = false;
     private boolean win = false;
     private Background bg;
-private ImageIcon background;
-private File saveFile;
-
-private ImageIcon ogbg;
-private double zoom = 2.0;
+    private ImageIcon background;
+    private File saveFile;
+    private ImageIcon ogbg;
+    private double zoom = 2.0;
 	private int selected = 0;
 	private ArrayList <Weapons> rangeAttack;
-		private Queue<Enemy> enemies;
-		private ArrayList<Weapons> enemyAttacks;
-private long lastEnemyShot = 0;
-private ArrayList<Question> questions = new ArrayList<Question>();
-private Question currentQuestion;
-private int questionIndex = 0;
-private int score = 0;
+	private Queue<Enemy> enemies;
+	private ArrayList<Weapons> enemyAttacks;
+    private long lastEnemyShot = 0;
+    private ArrayList<Question> questions = new ArrayList<Question>();
+    private Question currentQuestion;
+    private int questionIndex = 0;
+    private int score = 0;
 		
 		
 private class Question {
@@ -67,11 +66,10 @@ private class Question {
         SwingUtilities.invokeLater(() -> this.requestFocusInWindow());
 		new Thread(this).start();
         saveFile = new File("savegame.txt");
-loadQuestions();
-System.out.println("TEST: QUESTIONS LOADED = " + questions.size());
+        loadQuestions();
 		enemies = setEs();
 		rangeAttack = new ArrayList<Weapons>();
-enemyAttacks = new ArrayList<Weapons>();
+        enemyAttacks = new ArrayList<Weapons>();
 		
 		
 		displayChars = setupChars();
@@ -79,7 +77,6 @@ enemyAttacks = new ArrayList<Weapons>();
 			System.out.println(c.toString());
 		}
 		level="start";
-		//only if you want to have one selected init
 		mainChar = displayChars.get(0);
 	}
 	public ArrayList<Characters> setupChars(){
@@ -216,12 +213,11 @@ requestFocusInWindow();
 public Queue<Enemy> setEs() {
 		// TODO Auto-generated method stub
 		Queue<Enemy> temp = new LinkedList<Enemy>();
-		// Add some enemies to the queue
-		temp.add(new Scrooge(1000, 500));
-		temp.add(new Grinch(1200, 500));
-temp.add(new Scrooge(1300, 500));
-
-temp.add(new Grinch(1500, 500));
+		
+	temp.add(new Scrooge(800, 200));
+	temp.add(new Grinch(1200, 500));
+    temp.add(new Scrooge(1000, 800));
+    temp.add(new Grinch(1500, 100));
 		return temp;
 	}
 
@@ -337,7 +333,7 @@ public void run() {
     g2d.setColor(Color.WHITE);
     g2d.setFont(new Font("Arial", Font.BOLD, 24));
     g2d.drawString("Explore the Christmas Village!", 20, 35);
-    g2d.drawString("WASD: Move    B: Battle", 20, 70);
+    g2d.drawString("WASD: Move   Q: Questions", 20, 70);
     g2d.drawString("Score: " + score, 20, 110);
 
     break;
@@ -348,6 +344,9 @@ public void run() {
 
 
 			case "game":
+                g2d.setColor(Color.WHITE);
+    g2d.setFont(new Font("Arial", Font.BOLD, 30));
+    
     Image backgroundImage = background.getImage();
     g2d.drawImage(backgroundImage, bg.getX(), 0, getWidth(), getHeight(), this);
     g2d.drawImage(backgroundImage, bg.getX() + getWidth(), 0,
@@ -358,8 +357,9 @@ bg.move();
 			enemies.peek().drawCharAndWeap(g2d);
 	}
 		else{
-			g2d.setColor(Color.WHITE);
-			g2d.drawString("You win!!!!", 100, 100);
+			g2d.setColor(Color.GREEN);
+    g2d.setFont(new Font("Arial", Font.BOLD, 20));
+			g2d.drawString("Monster defeated! Press space to return to question screen.", 100, 500);
 		}	
 
 if (mainChar != null) {
@@ -415,7 +415,15 @@ while (enemyIterator.hasNext()) {
             enemyIterator.remove();
         }
     }
-	if (mainChar != null) {
+	
+if (mainChar != null && mainChar.getHealth() <= 0) {
+    g2d.setColor(Color.RED);
+    g2d.setFont(new Font("Arial", Font.BOLD, 60));
+    g2d.drawString("GAME OVER! Press T to reset.", 300, 250);
+}
+}
+
+if (mainChar != null) {
     g2d.setColor(Color.WHITE);
     g2d.setFont(new Font("Arial", Font.BOLD, 24));
 
@@ -424,22 +432,13 @@ while (enemyIterator.hasNext()) {
         20,
         40
     );
-}
-if (mainChar != null && mainChar.getHealth() <= 0) {
-    g2d.setColor(Color.RED);
-    g2d.setFont(new Font("Arial", Font.BOLD, 60));
-    g2d.drawString("GAME OVER!", 300, 250);
-}
+    g2d.drawString("Uh oh! You answered incorrectly. Defeat the bad guys to return to the question screen!", 100, 100);
+    g2d.drawString("This puts you in a vulnerable position... lose all your health and you lose the game :(", 130, 140);
 }
 	
 				break;
 		}
 
-
-
-
-
-		//do not delte this line of code, it draws everything above
 		twoDgraph.drawImage(back, null, 0, 0);
 	
 	}
@@ -463,7 +462,7 @@ private void drawQuestion(Graphics g2d) {
 
     if (currentQuestion == null) return;
 
-    g2d.setColor(new Color(25, 35, 65));
+    g2d.setColor(new Color(138, 154, 91));
     g2d.fillRect(0, 0, getWidth(), getHeight());
 
     g2d.setColor(Color.WHITE);
@@ -477,7 +476,7 @@ private void drawQuestion(Graphics g2d) {
 
         Rectangle r = getAnswerBounds(i);
 
-        g2d.setColor(new Color(60, 90, 150));
+        g2d.setColor((Color.RED));
         g2d.fillRoundRect(
             r.x, r.y, r.width, r.height, 20, 20
         );
@@ -498,15 +497,12 @@ private void drawQuestion(Graphics g2d) {
 
 
 	private void drawStart(Graphics g2d) {
-	//	System.out.println("drawing start");
 		 g2d.setColor(Color.WHITE);
 
     for(int i = 0; i < displayChars.size(); i++) {
         Characters c = displayChars.get(i);
 
         c.drawChar(g2d);
-
-        // Draw a box around the selected character
         if(i == selected) {
             g2d.setColor(Color.YELLOW);
             g2d.drawRect(
@@ -549,13 +545,29 @@ private void fireEnemyWeapons() {
             enemyWeapon.getDamage(),
             enemyWeapon.getAttackSpeed(),
             enemyWeapon.getPic(),
-            enemy.getX() - enemyWeapon.getW(),
-            enemy.getY(),
+            enemy.getX() +enemyWeapon.getW() / 2,
+            enemy.getY() + enemyWeapon.getH() / 2,
             enemyWeapon.getW(),
             enemyWeapon.getH()
         );
 
-        projectile.setDx(-6);
+        double targetX = mainChar.getX() + mainChar.getW() / 2.0;
+        double targetY = mainChar.getY() + mainChar.getH() / 2.0;
+
+        double startX = enemy.getX() + enemy.getW() / 2.0;
+        double startY = enemy.getY() + enemy.getH() / 2.0;
+
+        double distance = Math.hypot(targetX - startX, targetY - startY);
+
+        if (distance > 0) {
+            projectile.setDx((int) Math.round(
+                (targetX - startX) / distance * 7
+            ));
+
+            projectile.setDy((int) Math.round(
+                (targetY - startY) / distance * 7
+            ));
+        }
 
         enemyAttacks.add(projectile);
 
@@ -740,7 +752,7 @@ System.out.println(key);
             selected = (selected - 1 + displayChars.size()) % displayChars.size();
         }
 
-        if (key == KeyEvent.VK_SPACE) {
+        if (key == KeyEvent.VK_SPACE && level.equals("start")) {
 
             mainChar = displayChars.get(selected);
 
@@ -756,6 +768,8 @@ System.out.println(key);
     requestFocusInWindow();
         }
 	}
+
+ 
 
 if (level.equals("explore") && key == KeyEvent.VK_Q) {
     System.out.println("Q pressed!");
@@ -788,6 +802,19 @@ if (level.equals("explore") && key == KeyEvent.VK_B) {
         System.out.println("Added projectile");
     }
 }
+
+if (level.equals("game")
+        && key == KeyEvent.VK_SPACE
+        && enemies.isEmpty()) {
+
+    enemyAttacks.clear();
+    rangeAttack.clear();
+
+    showNextQuestion();
+
+    repaint();
+    requestFocusInWindow();
+}
 	
 if ((level.equals("explore") || level.equals("game"))
         && mainChar != null) {
@@ -796,29 +823,36 @@ if ((level.equals("explore") || level.equals("game"))
 
   
 santaMovement();
-     if (key == KeyEvent.VK_T) {
-          level = "start";
-    initializeBackground();
+   
+if (key == KeyEvent.VK_T) {
+
+    score = 0;
+    questionIndex = 0;
+    currentQuestion = null;
+
+    selected = 0;
+    displayChars = setupChars();
+    mainChar = displayChars.get(0);
+
+    W = false;
+    A = false;
+    S = false;
+    D = false;
+
+    rangeAttack.clear();
+    enemyAttacks.clear();
+    enemies = setEs();
+
     lastEnemyShot = 0;
+
+  
+    level = "start";
+
+    background = null;
+    bg = null;
+
+    repaint();
     requestFocusInWindow();
-   mainChar = displayChars.get(0);
-   rangeAttack = new ArrayList<Weapons>();
-		ogbg = new ImageIcon("ogbg.png");
-		this.addKeyListener(this);
-		this.addMouseListener(this);
-		this.addMouseMotionListener(this);
-        this.setFocusable(true);
-this.requestFocusInWindow();
-		new Thread(this).start();
-		enemies = setEs();
-		rangeAttack = new ArrayList<Weapons>();
-enemyAttacks = new ArrayList<Weapons>();
-		
-		
-		displayChars = setupChars();
-		for(Characters c: displayChars) {
-			System.out.println(c.toString());
-    }
 }
         }
 }

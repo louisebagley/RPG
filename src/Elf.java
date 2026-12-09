@@ -14,7 +14,7 @@ setX(x);
         setPic(idlePic);
         setRange(100);
         setAttack(40);
-        setHealth(30);
+        setHealth(100);
         setDefense(80);
         setSpeed(60);
         setWeapon(new Candycane(getX(), getY()));

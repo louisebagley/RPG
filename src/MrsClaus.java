@@ -13,7 +13,7 @@ setX(x);
         setPic(idlePic);
         setRange(10);
         setAttack(20);
-        setHealth(100);
+        setHealth(200);
         setDefense(200);
         setSpeed(40);
         setWeapon(new Cookiecutter(getX(), getY()));

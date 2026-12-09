@@ -13,7 +13,7 @@ private ImageIcon walkingPic = new ImageIcon("santaWalk.gif");
         setPic(idlePic);
         setRange(30);
         setAttack(20);
-        setHealth(100);
+        setHealth(200);
         setDefense(90);
         setSpeed(70);
         setWeapon(new Antler(getX(), getY()));

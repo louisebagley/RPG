@@ -17,7 +17,7 @@ private ImageIcon walkingPic = new ImageIcon("kid.gif");
         setPic(idlePic);
         setRange(10);
         setAttack(70);
-        setHealth(30);
+        setHealth(100);
         setDefense(20);
         setSpeed(100);
         setWeapon(new Boot(getX(), getY()));
