@@ -25,13 +25,16 @@ public class Main extends JFrame{
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		addWindowListener(new WindowListener(){   
 			public void windowClosing(WindowEvent e) {   
+				
+				play.writeFile();
+			}   
+			public void windowClosed(WindowEvent e) {
+				
+			}   
+			public void windowOpened(WindowEvent e) {
 				play.createFile();
 				play.readFile();
 			}   
-			public void windowClosed(WindowEvent e) {
-				play.writeFile();
-			}   
-			public void windowOpened(WindowEvent e) {}   
 			public void windowIconified(WindowEvent e) {}   
 			public void windowDeiconified(WindowEvent e) {}   
 			public void windowActivated(WindowEvent e) {}   

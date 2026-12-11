@@ -40,6 +40,8 @@ public class Game extends JPanel  implements Runnable, KeyListener, MouseListene
     private Question currentQuestion;
     private int questionIndex = 0;
     private int score = 0;
+    private int highScore = 0;
+    private String name = "Player";
 		
 		
 private class Question {
@@ -66,6 +68,8 @@ private class Question {
         SwingUtilities.invokeLater(() -> this.requestFocusInWindow());
 		new Thread(this).start();
         saveFile = new File("savegame.txt");
+        createFile();
+        readFile();
         loadQuestions();
 		enemies = setEs();
 		rangeAttack = new ArrayList<Weapons>();
@@ -113,25 +117,27 @@ else {
         try {
             Scanner scanner = new Scanner(saveFile);
             while (scanner.hasNextLine()) {
-                String line = scanner.nextLine();
-                System.out.println(line);
+                if(scanner.hasNextInt())
+                highScore = Integer.parseInt(scanner.nextLine());
+            else
+                name=scanner.nextLine();
             }
             scanner.close();
         } catch (IOException e) {
-            System.out.println("Error reading file:");
-            e.printStackTrace();
+           highScore=0;
         }
     }
 
     public void writeFile() {
         try {
             FileWriter writer = new FileWriter(saveFile);
-           if(win){
-writer.write("Player won the game!");
-           } 
-           else {
-               writer.write("Player lost the game.");
+            System.out.println("score: " + score + " highScore: " + highScore);
+           if(score>highScore){
+writer.write(""+score);
+           } else{
+            writer.write(""+highScore);
            }
+          
             writer.close();
             System.out.println("Data written to file.");
         } catch (IOException e) {
@@ -297,6 +303,7 @@ public void run() {
 			case "start":
 				drawStart(g2d);
                 drawStats(g2d);
+                g2d.drawString("High Score: " + highScore,20, 260);
 				g2d.setFont(new Font("Broadway", Font.BOLD, 120));
 				g2d.setColor(Color.RED);
 				g2d.drawString("Christmas RPG!", 20, 200);
@@ -335,11 +342,13 @@ public void run() {
     g2d.drawString("Explore the Christmas Village!", 20, 35);
     g2d.drawString("WASD: Move   Q: Questions", 20, 70);
     g2d.drawString("Score: " + score, 20, 110);
+    g2d.drawString("High Score: " + highScore,20, 150);
 
     break;
 
     case "question":
         drawQuestion(g2d);
+        g2d.drawString("High Score: " + highScore,50, 100);
         break;
 
 
@@ -613,20 +622,26 @@ public void mouseClicked(MouseEvent e) {
 
             if (i + 1 == currentQuestion.correctOptionIndex) {
                 score+=10;
-
+                if(score>highScore){
+                    //highScore=score;
+                    //writeFile();
+                }
                 level = "explore";
             }
        
        else {
-         level = "game";
+    enemies = setEs();
 
-                    initializeBackground();
+    enemyAttacks.clear();
+    rangeAttack.clear();
 
-                    lastEnemyShot = 0;
-                }
+    level = "game";
+    initializeBackground();
+    lastEnemyShot = 0;
+}
 
-                requestFocusInWindow();
-                repaint();
+              //  requestFocusInWindow();
+               // repaint();
 
                 break;
        }
@@ -812,7 +827,7 @@ if (level.equals("game")
 
     showNextQuestion();
 
-    repaint();
+  //  repaint();
     requestFocusInWindow();
 }
 	
@@ -825,7 +840,10 @@ if ((level.equals("explore") || level.equals("game"))
 santaMovement();
    
 if (key == KeyEvent.VK_T) {
-
+if(score>highScore){
+                    highScore=score;
+                    writeFile();
+                }
     score = 0;
     questionIndex = 0;
     currentQuestion = null;
@@ -851,7 +869,7 @@ if (key == KeyEvent.VK_T) {
     background = null;
     bg = null;
 
-    repaint();
+   // repaint();
     requestFocusInWindow();
 }
         }
